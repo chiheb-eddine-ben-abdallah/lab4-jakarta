@@ -1,7 +1,8 @@
 package com.course.catalog.web;
 
-import com.course.catalog.model.ProductCatalog;
 import com.course.catalog.model.ProductDTO;
+import com.course.catalog.service.ProductService;
+import jakarta.inject.Inject;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -11,6 +12,9 @@ import java.io.IOException;
 
 @WebServlet("/catalog/product")
 public class ProductDetailServlet extends HttpServlet {
+    @Inject
+    private ProductService productService;
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
@@ -19,7 +23,7 @@ public class ProductDetailServlet extends HttpServlet {
         if (idParam != null && !idParam.isBlank()) {
             try {
                 Long id = Long.valueOf(idParam.trim());
-                product = ProductCatalog.findById(id);
+                product = productService.getProduct(id);
             } catch (NumberFormatException ignored) {
                 // Invalid id renders the "Product not found." state in product-detail.jsp.
             }

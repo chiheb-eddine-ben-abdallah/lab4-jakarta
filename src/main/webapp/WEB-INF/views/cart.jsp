@@ -1,27 +1,26 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <jsp:include page="header.jsp" />
 
-<section>
-    <div class="eyebrow">
-        <span class="status-dot"></span>
-        <span>Session Cart Buffer</span>
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Bag &middot; ${empty cart ? 0 : cart.size()} items</span>
+        <h1 class="page-title">Your bag</h1>
     </div>
-    <h1 class="page-title">Your Shopping Cart</h1>
-    <p class="page-subtitle">Review queued modules before initializing checkout transmission.</p>
+    <p class="page-lede">
+        Reserved for 60 minutes while you decide. Prices include duties and carbon-balanced
+        delivery.
+    </p>
 </section>
 
 <c:choose>
     <c:when test="${empty cart}">
-        <div class="glass-panel empty-state" style="margin-top: 1.75rem;">
-            <h2 style="font-family: var(--font-display); margin: 0 0 0.5rem;">Cart Buffer Empty</h2>
-            <p class="page-subtitle" style="margin: 0 auto 1.4rem;">
-                No items are currently staged in your HTTP session.
-            </p>
-            <a href="${pageContext.request.contextPath}/catalog/products" class="btn btn--primary">
-                Explore Quantum Catalog
-            </a>
+        <div class="empty-state" style="margin-top: 40px;">
+            <h2>Your bag is empty</h2>
+            <p>Start with the Field 35mm, or browse the six objects currently on the shelf.</p>
+            <a href="${ctx}/catalog/products" class="btn btn--primary">Shop the collection</a>
         </div>
     </c:when>
     <c:otherwise>
@@ -31,60 +30,112 @@
         </c:forEach>
 
         <div class="cart-layout">
-            <div class="cart-list">
-                <c:forEach var="item" items="${cart}">
-                    <div class="glass-panel cart-item">
-                        <div>
-                            <span class="category-chip">${item.category}</span>
-                            <h3 style="margin: 0.45rem 0 0.15rem; font-family: var(--font-display); font-size: 1.08rem;">
-                                <a href="${pageContext.request.contextPath}/catalog/product?id=${item.id}">
-                                    <c:out value="${item.name}" />
-                                </a>
-                            </h3>
-                            <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">
-                                SKU-00${item.id}
-                            </span>
-                        </div>
+            <div>
+                <table class="cart-table">
+                    <thead>
+                    <tr>
+                        <th scope="col">Object</th>
+                        <th scope="col">Qty</th>
+                        <th scope="col">Price</th>
+                        <th scope="col"><span class="visually-hidden">Remove</span></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <c:forEach var="item" items="${cart}">
+                        <tr>
+                            <td>
+                                <div class="cart-product">
+                                    <div class="cart-thumb" aria-hidden="true">
+                                        <c:if test="${not empty item.modelUrl}">
+                                            <model-viewer
+                                                    src="${item.modelUrl}"
+                                                    alt=""
+                                                    auto-rotate
+                                                    rotation-per-second="24deg"
+                                                    shadow-intensity="0.6"
+                                                    exposure="1"
+                                                    environment-image="neutral"
+                                                    interaction-prompt="none"
+                                                    loading="lazy"
+                                                    reveal="auto"
+                                                    camera-orbit="32deg 72deg 115%">
+                                                <div class="model-skeleton" slot="poster"></div>
+                                            </model-viewer>
+                                        </c:if>
+                                    </div>
+                                    <div>
+                                        <div class="cart-product__name">
+                                            <a href="${ctx}/catalog/product?id=${item.id}">
+                                                <c:out value="${item.name}" />
+                                            </a>
+                                        </div>
+                                        <div class="cart-product__meta">
+                                            SKU-00${item.id} &middot; ${item.category}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td data-label="Qty"><span class="cart-qty">1</span></td>
+                            <td data-label="Price">
+                                <span class="price">
+                                    <fmt:formatNumber value="${item.price}" type="currency"
+                                                      currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
+                                </span>
+                            </td>
+                            <td data-label="Remove">
+                                <form action="${ctx}/cart/remove" method="post">
+                                    <input type="hidden" name="productId" value="${item.id}" />
+                                    <button type="submit" class="cart-remove">Remove</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    </tbody>
+                </table>
 
-                        <div style="display: flex; align-items: center; gap: 1rem;">
-                            <span class="price-tag">
-                                <fmt:formatNumber value="${item.price}" type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
-                            </span>
-                            <form action="${pageContext.request.contextPath}/cart/remove" method="post">
-                                <input type="hidden" name="productId" value="${item.id}" />
-                                <button type="submit" class="btn btn--danger btn--sm">Remove</button>
-                            </form>
-                        </div>
-                    </div>
-                </c:forEach>
+                <div style="margin-top: 20px;">
+                    <a href="${ctx}/catalog/products" class="btn btn--text">&larr; Continue shopping</a>
+                </div>
             </div>
 
-            <aside class="glass-panel summary-card">
-                <h2 style="margin: 0 0 1rem; font-family: var(--font-display); font-size: 1.25rem;">
-                    Order Telemetry
-                </h2>
-                <div class="summary-row">
-                    <span>Queued Items</span>
-                    <span>${cart.size()}</span>
-                </div>
-                <div class="summary-row">
-                    <span>Orbital Express Shipping</span>
-                    <span style="color: var(--accent-emerald);">FREE</span>
+            <aside class="summary" aria-label="Order summary">
+                <h2 class="summary__title">Order summary</h2>
+                <div class="summary__rows">
+                    <div class="summary-row">
+                        <span>Subtotal &middot; ${cart.size()} items</span>
+                        <span>
+                            <fmt:formatNumber value="${cartTotal}" type="currency"
+                                              currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
+                        </span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>Free</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Duties &amp; tax</span>
+                        <span>Included</span>
+                    </div>
                 </div>
                 <div class="summary-total">
                     <span>Total</span>
-                    <span class="price-tag" style="font-size: 1.45rem;">
-                        <fmt:formatNumber value="${cartTotal}" type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
+                    <span class="price">
+                        <fmt:formatNumber value="${cartTotal}" type="currency"
+                                          currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
                     </span>
                 </div>
-                <div style="margin-top: 1.35rem; display: flex; flex-direction: column; gap: 0.65rem;">
-                    <a href="${pageContext.request.contextPath}/checkout" class="btn btn--primary">
-                        Proceed to Checkout &rarr;
+                <div class="summary__actions">
+                    <a href="${ctx}/checkout" class="btn btn--primary btn--block">
+                        Checkout &middot; place order
                     </a>
-                    <a href="${pageContext.request.contextPath}/catalog/products" class="btn btn--ghost">
-                        Continue Browsing
+                    <a href="${ctx}/catalog/products" class="btn btn--ghost btn--block">
+                        Keep browsing
                     </a>
                 </div>
+                <p class="summary__note">
+                    Secure session checkout. Your bag is held by the application server until
+                    the order is confirmed.
+                </p>
             </aside>
         </div>
     </c:otherwise>

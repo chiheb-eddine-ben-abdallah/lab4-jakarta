@@ -1,111 +1,150 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <jsp:include page="header.jsp" />
 
-<section>
-    <div class="eyebrow">
-        <span class="status-dot"></span>
-        <span>Hardware &amp; Knowledge Matrix</span>
+<section class="page-head">
+    <div>
+        <span class="eyebrow">Collection &middot; ${products.size()} objects</span>
+        <h1 class="page-title">The collection</h1>
     </div>
-    <h1 class="page-title">Quantum Catalog</h1>
-    <p class="page-subtitle">
-        Browse curated developer gear and engineering essentials. Filter by sector, search in real time, or quick-add directly to your session cart.
-    </p>
+    <div>
+        <p class="page-lede">
+            Six pieces we use ourselves: a compact rangefinder, a two-way speaker, a daily
+            trainer, two seats for the living room, and a bottle that survives the commute.
+        </p>
+        <p class="page-lede">
+            Everything is in stock and ships within 48 hours. Prices include duties and
+            carbon-balanced delivery.
+        </p>
+    </div>
 </section>
 
-<section class="glass-panel catalog-toolbar">
+<section class="catalog-toolbar" aria-label="Filter and sort products">
     <div class="filter-pills">
-        <a href="${pageContext.request.contextPath}/catalog/products"
+        <a href="${ctx}/catalog/products"
            class="filter-pill ${empty param.category ? 'is-active' : ''}">All</a>
-        <a href="${pageContext.request.contextPath}/catalog/products?category=Electronics"
+        <a href="${ctx}/catalog/products?category=Electronics"
            class="filter-pill ${param.category eq 'Electronics' ? 'is-active' : ''}">Electronics</a>
-        <a href="${pageContext.request.contextPath}/catalog/products?category=Books"
-           class="filter-pill ${param.category eq 'Books' ? 'is-active' : ''}">Books</a>
-        <a href="${pageContext.request.contextPath}/catalog/products?category=Home"
+        <a href="${ctx}/catalog/products?category=Footwear"
+           class="filter-pill ${param.category eq 'Footwear' ? 'is-active' : ''}">Footwear</a>
+        <a href="${ctx}/catalog/products?category=Home"
            class="filter-pill ${param.category eq 'Home' ? 'is-active' : ''}">Home</a>
     </div>
 
     <div class="toolbar-controls">
         <div class="search-box">
-            <input type="search" id="catalog-search" placeholder="Search modules..." aria-label="Search products" />
-            <span class="search-box__kbd">/</span>
+            <input type="search" id="catalog-search" placeholder="Search the collection"
+                   aria-label="Search products" />
+            <span class="search-box__kbd" aria-hidden="true">/</span>
         </div>
-        <select id="catalog-sort" class="hud-select" aria-label="Sort products">
+        <select id="catalog-sort" class="select" aria-label="Sort products">
             <option value="default">Sort: Featured</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
             <option value="name-asc">Name: A to Z</option>
         </select>
-        <span id="catalog-result-count" class="brand__tag">${products.size()} modules online</span>
+        <span id="catalog-result-count" class="result-count">${products.size()} objects</span>
     </div>
 </section>
 
-<section id="catalog-grid" class="product-grid">
-    <c:forEach var="product" items="${products}">
-        <article class="product-card"
+<section id="catalog-grid" class="product-grid" aria-label="Products">
+    <c:forEach var="product" items="${products}" varStatus="loop">
+        <article class="product-card ${loop.first ? 'product-card--feature' : ''}"
                  data-id="${product.id}"
                  data-name="${product.name}"
                  data-category="${product.category}"
                  data-price="${product.price}">
-            <div>
-                <div class="product-card__visual">
-                    <span class="product-card__id">SKU-00${product.id}</span>
-                    <c:choose>
-                        <c:when test="${product.category eq 'Books'}">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                                <path d="M8 7h8M8 11h6" />
-                            </svg>
-                        </c:when>
-                        <c:when test="${product.category eq 'Home'}">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <path d="M9 18h6M10 22h4" />
-                                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" />
-                            </svg>
-                        </c:when>
-                        <c:otherwise>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <rect x="4" y="4" width="16" height="16" rx="2" />
-                                <rect x="9" y="9" width="6" height="6" rx="1" />
-                                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-                            </svg>
-                        </c:otherwise>
-                    </c:choose>
-                </div>
+            <div class="product-media">
+                <span class="product-media__sku">SKU-00${product.id}</span>
+                <span class="product-media__hint" aria-hidden="true">Drag to rotate</span>
 
-                <span class="category-chip">${product.category}</span>
+                <c:choose>
+                    <c:when test="${not empty product.modelUrl}">
+                        <model-viewer
+                                src="${product.modelUrl}"
+                                alt="Interactive 3D model of ${product.name}"
+                                camera-controls
+                                disable-zoom
+                                auto-rotate
+                                rotation-per-second="18deg"
+                                shadow-intensity="0.8"
+                                shadow-softness="0.9"
+                                exposure="1.05"
+                                environment-image="neutral"
+                                interaction-prompt="none"
+                                loading="lazy"
+                                reveal="auto"
+                                camera-orbit="32deg 72deg 108%"
+                                min-field-of-view="16deg"
+                                max-field-of-view="46deg">
+                            <div class="model-skeleton" slot="poster" aria-hidden="true"></div>
+                            <div class="model-progress" slot="progress-bar">
+                                <div class="model-progress__bar" data-progress-bar></div>
+                            </div>
+                        </model-viewer>
+                        <div class="model-fallback">
+                            Preview unavailable. Open the product page for photos and specs.
+                        </div>
+                    </c:when>
+                    <c:otherwise>
+                        <div class="model-fallback" style="display:grid;">
+                            A 3D preview is being prepared for this object.
+                        </div>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+
+            <div class="product-card__body">
+                <div class="product-card__meta">
+                    <span>${product.category}</span>
+                    <span class="stock">In stock</span>
+                </div>
                 <h2 class="product-card__title">
-                    <a href="${pageContext.request.contextPath}/catalog/product?id=${product.id}">
+                    <a href="${ctx}/catalog/product?id=${product.id}">
                         <c:out value="${product.name}" />
                     </a>
                 </h2>
+                <p class="product-card__desc">
+                    <c:out value="${product.description}" />
+                </p>
             </div>
 
             <div class="product-card__footer">
-                <span class="price-tag">
-                    <fmt:formatNumber value="${product.price}" type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
+                <span class="price">
+                    <fmt:formatNumber value="${product.price}" type="currency"
+                                      currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
                 </span>
-                <div class="card-actions">
-                    <a href="${pageContext.request.contextPath}/catalog/product?id=${product.id}" class="btn btn--ghost btn--sm">
-                        Inspect
+                <div class="product-card__actions">
+                    <a href="${ctx}/catalog/product?id=${product.id}" class="btn btn--ghost btn--sm">
+                        Details
                     </a>
-                    <form action="${pageContext.request.contextPath}/cart/add"
-                          method="post"
-                          data-async-cart="true"
+                    <form action="${ctx}/cart/add" method="post" data-async-cart="true"
                           data-product-name="${product.name}">
                         <input type="hidden" name="productId" value="${product.id}" />
-                        <button type="submit" class="btn btn--primary btn--sm">+ Add</button>
+                        <button type="submit" class="btn btn--primary btn--sm">Add to cart</button>
                     </form>
                 </div>
             </div>
         </article>
     </c:forEach>
+
+    <aside class="grid-note">
+        <span class="grid-note__label">From the bench</span>
+        <div>
+            <h3>Every object arrives with a parts sheet.</h3>
+            <p>Fasteners, finishes, and replacement cords are listed by name, so a repair in
+                year four is a phone call rather than a landfill.</p>
+        </div>
+        <a class="section-link" href="${ctx}/catalog/products">Read the repair policy</a>
+    </aside>
 </section>
 
-<div id="catalog-empty-filter" class="glass-panel empty-state" style="display: none; margin-top: 1.5rem;">
-    <p class="page-subtitle" style="margin: 0 auto;">No modules matched your search query.</p>
+<div id="catalog-empty-filter" class="empty-state" style="display: none; margin-top: 28px;">
+    <h2>Nothing matches that search</h2>
+    <p>Try a shorter phrase, or clear the filters to see all six objects.</p>
+    <button type="button" class="btn btn--ghost" data-clear-filters>Clear filters</button>
 </div>
 
 <jsp:include page="footer.jsp" />

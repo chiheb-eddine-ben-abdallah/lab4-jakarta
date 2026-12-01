@@ -1,105 +1,179 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib uri="jakarta.tags.core" prefix="c" %>
 <%@ taglib uri="jakarta.tags.fmt" prefix="fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
 <jsp:include page="header.jsp" />
 
-<div style="margin-bottom: 1.25rem;">
-    <a href="${pageContext.request.contextPath}/catalog/products" class="btn btn--ghost btn--sm">
-        &larr; Back to Catalog
-    </a>
-</div>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="${ctx}/catalog/products">Collection</a>
+    <span aria-hidden="true">/</span>
+    <c:choose>
+        <c:when test="${not empty product}">
+            <a href="${ctx}/catalog/products?category=${product.category}">${product.category}</a>
+            <span aria-hidden="true">/</span>
+            <span><c:out value="${product.name}" /></span>
+        </c:when>
+        <c:otherwise>
+            <span>Object not found</span>
+        </c:otherwise>
+    </c:choose>
+</nav>
 
 <c:choose>
     <c:when test="${not empty product}">
-        <div class="detail-grid">
-            <div class="glass-panel holo-stage">
-                <span class="product-card__id" style="top: 1rem; right: 1.25rem;">SKU-00${product.id}</span>
-                <div class="holo-ring">
+        <div class="detail">
+            <div class="detail-media">
+                <div class="detail-stage">
+                    <span class="detail-stage__sku">SKU-00${product.id}</span>
+
                     <c:choose>
-                        <c:when test="${product.category eq 'Books'}">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                                <path d="M8 7h8M8 11h6" />
-                            </svg>
-                        </c:when>
-                        <c:when test="${product.category eq 'Home'}">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <path d="M9 18h6M10 22h4" />
-                                <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z" />
-                            </svg>
+                        <c:when test="${not empty product.modelUrl}">
+                            <model-viewer id="detail-model"
+                                    src="${product.modelUrl}"
+                                    alt="Interactive 3D model of ${product.name}"
+                                    camera-controls
+                                    auto-rotate
+                                    rotation-per-second="14deg"
+                                    shadow-intensity="1"
+                                    shadow-softness="0.95"
+                                    exposure="1.05"
+                                    environment-image="neutral"
+                                    interaction-prompt="none"
+                                    camera-orbit="32deg 72deg 108%"
+                                    min-field-of-view="14deg"
+                                    max-field-of-view="50deg"
+                                    touch-action="pan-y">
+                                <div class="model-skeleton" slot="poster" aria-hidden="true"></div>
+                                <div class="model-progress" slot="progress-bar">
+                                    <div class="model-progress__bar" data-progress-bar></div>
+                                </div>
+                            </model-viewer>
+                            <div class="model-fallback">
+                                The 3D preview could not load. Specs and purchase options are
+                                still available.
+                            </div>
                         </c:when>
                         <c:otherwise>
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <rect x="4" y="4" width="16" height="16" rx="2" />
-                                <rect x="9" y="9" width="6" height="6" rx="1" />
-                                <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
-                            </svg>
+                            <div class="model-fallback" style="display:grid;">
+                                A 3D preview is being prepared for this object.
+                            </div>
                         </c:otherwise>
                     </c:choose>
                 </div>
-                <p class="eyebrow" style="margin-top: 1.5rem; margin-bottom: 0;">
-                    <span class="status-dot"></span>
-                    <span>IN STOCK // READY TO DISPATCH</span>
-                </p>
+
+                <div class="media-toolbar">
+                    <div class="camera-presets" role="group" aria-label="Camera angle presets">
+                        <button type="button" class="chip-btn" data-camera-preset="32deg 72deg 108%">3/4</button>
+                        <button type="button" class="chip-btn" data-camera-preset="0deg 85deg 105%">Front</button>
+                        <button type="button" class="chip-btn" data-camera-preset="0deg 12deg 105%">Top</button>
+                        <button type="button" class="chip-btn" data-camera-preset="70deg 68deg 95%">Detail</button>
+                        <button type="button" class="chip-btn" data-camera-reset>Reset view</button>
+                    </div>
+                    <button type="button" class="btn btn--ghost btn--sm" data-rotate-toggle aria-pressed="false">
+                        Pause rotation
+                    </button>
+                </div>
+                <p class="media-hint">Drag to orbit &middot; scroll to zoom &middot; double-click to reset the camera</p>
             </div>
 
-            <div class="glass-panel" style="padding: 2rem;">
-                <span class="category-chip">${product.category}</span>
-                <h1 class="page-title" style="margin-top: 0.75rem; font-size: 2rem;">
-                    <c:out value="${product.name}" />
-                </h1>
+            <div class="detail-info">
+                <span class="detail-category">${product.category}</span>
+                <h1 class="detail-title"><c:out value="${product.name}" /></h1>
 
-                <div style="margin: 1rem 0 1.4rem; display: flex; align-items: baseline; gap: 1rem;">
-                    <span class="price-tag" style="font-size: 1.75rem;">
-                        <fmt:formatNumber value="${product.price}" type="currency" currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
+                <div class="detail-price-row">
+                    <span class="price price--lg">
+                        <fmt:formatNumber value="${product.price}" type="currency"
+                                          currencySymbol="$" minFractionDigits="2" maxFractionDigits="2" />
                     </span>
-                    <span style="color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem;">
-                        FREE ORBITAL SHIPPING
-                    </span>
+                    <span class="detail-tax-note">Taxes and duties included</span>
                 </div>
 
-                <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-                    <form action="${pageContext.request.contextPath}/cart/add"
-                          method="post"
-                          data-async-cart="true"
+                <p class="detail-desc"><c:out value="${product.description}" /></p>
+
+                <div class="detail-badges">
+                    <span class="badge badge--stock">In stock &middot; ships in 48 h</span>
+                    <span class="badge">Free delivery over $75</span>
+                    <span class="badge">30-day returns</span>
+                </div>
+
+                <div class="detail-actions">
+                    <form action="${ctx}/cart/add" method="post" data-async-cart="true"
                           data-product-name="${product.name}">
                         <input type="hidden" name="productId" value="${product.id}" />
-                        <button type="submit" class="btn btn--primary">Add to Cart</button>
+                        <button type="submit" class="btn btn--primary">Add to cart</button>
                     </form>
-                    <form action="${pageContext.request.contextPath}/cart/add" method="post">
+                    <form action="${ctx}/cart/add" method="post">
                         <input type="hidden" name="productId" value="${product.id}" />
-                        <button type="submit" class="btn btn--ghost">Add &amp; Open Cart &rarr;</button>
+                        <button type="submit" class="btn btn--ghost">Buy now &middot; go to cart</button>
                     </form>
                 </div>
 
-                <div class="spec-tabs">
-                    <button type="button" class="spec-tab is-active" data-tab-target="tab-overview">Overview</button>
-                    <button type="button" class="spec-tab" data-tab-target="tab-telemetry">Telemetry</button>
-                    <button type="button" class="spec-tab" data-tab-target="tab-dispatch">Dispatch</button>
+                <div class="spec-tabs" role="tablist" aria-label="Product information">
+                    <button type="button" class="spec-tab is-active" data-tab-target="tab-overview"
+                            role="tab" aria-selected="true">Overview</button>
+                    <button type="button" class="spec-tab" data-tab-target="tab-specs"
+                            role="tab" aria-selected="false">Specifications</button>
+                    <button type="button" class="spec-tab" data-tab-target="tab-shipping"
+                            role="tab" aria-selected="false">Shipping &amp; returns</button>
                 </div>
 
-                <div id="tab-overview" class="spec-panel is-active">
-                    Engineered for peak developer productivity in the <strong>${product.category}</strong> sector. Verified for Jakarta EE Lab 02 inventory standards.
+                <div id="tab-overview" class="spec-panel is-active" role="tabpanel">
+                    <p>
+                        Bought directly from the maker and inspected on our bench before it is
+                        listed. Small marks or variations in the finish are part of the material,
+                        not a defect.
+                    </p>
+                    <p style="margin-top: 10px;">
+                        Each order includes a printed care sheet, a parts list with supplier names,
+                        and access to our repair service for two years.
+                    </p>
                 </div>
-                <div id="tab-telemetry" class="spec-panel">
-                    Module ID: <code>SKU-00${product.id}</code> &bull; Session Persistence: Enabled &bull; Warranty: 24-Month Quantum Coverage
+
+                <div id="tab-specs" class="spec-panel" role="tabpanel">
+                    <dl class="spec-list">
+                        <div>
+                            <dt>Object ID</dt>
+                            <dd>SKU-00${product.id}</dd>
+                        </div>
+                        <div>
+                            <dt>Category</dt>
+                            <dd>${product.category}</dd>
+                        </div>
+                        <div>
+                            <dt>Finish</dt>
+                            <dd>Natural / anodised</dd>
+                        </div>
+                        <div>
+                            <dt>Warranty</dt>
+                            <dd>2 years, parts and labour</dd>
+                        </div>
+                        <div>
+                            <dt>Packaging</dt>
+                            <dd>Recycled board, plastic-free</dd>
+                        </div>
+                    </dl>
                 </div>
-                <div id="tab-dispatch" class="spec-panel">
-                    Ships immediately from the WildFly 42 fulfillment node. Zero-fee express delivery unlocked for all catalog orders.
+
+                <div id="tab-shipping" class="spec-panel" role="tabpanel">
+                    <p>
+                        Dispatched from Portland within 48 hours, Monday to Friday. Delivery is
+                        carbon-balanced and tracked; orders over $75 ship free within the
+                        continental United States.
+                    </p>
+                    <p style="margin-top: 10px;">
+                        Returns are accepted within 30 days in original condition. Write to the
+                        bench and we will send a prepaid label &mdash; no forms, no restocking fee.
+                    </p>
                 </div>
             </div>
         </div>
     </c:when>
     <c:otherwise>
-        <div class="glass-panel empty-state">
-            <h2 class="page-title" style="font-size: 1.7rem;">Product Not Found</h2>
-            <p class="page-subtitle" style="margin: 0.5rem auto 1.25rem;">
-                The requested SKU identifier does not exist in the active catalog matrix.
-            </p>
-            <a href="${pageContext.request.contextPath}/catalog/products" class="btn btn--primary">
-                Return to Catalog
-            </a>
+        <div class="empty-state" style="margin-top: 32px;">
+            <span class="eyebrow" style="justify-content:center;">Error 404</span>
+            <h2>That object is not on the shelf</h2>
+            <p>The SKU may have sold out or the link may be older than the collection.</p>
+            <a href="${ctx}/catalog/products" class="btn btn--primary">Back to the collection</a>
         </div>
     </c:otherwise>
 </c:choose>
