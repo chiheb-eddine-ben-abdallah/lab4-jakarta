@@ -165,6 +165,27 @@
                         bench and we will send a prepaid label &mdash; no forms, no restocking fee.
                     </p>
                 </div>
+
+                <section class="detail-reviews" style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border, #e5e5e0);">
+                    <h2 style="font-size: 1.05rem; margin-bottom: 12px;">Customer Reviews</h2>
+                    <c:choose>
+                        <c:when test="${not empty product.reviews}">
+                            <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 12px;">
+                                <c:forEach var="review" items="${product.reviews}">
+                                    <li style="padding: 12px; border: 1px solid var(--border, #e5e5e0); border-radius: 8px;">
+                                        <div style="font-weight: 600; margin-bottom: 4px;">
+                                            Rating: ${review.rating} / 5
+                                        </div>
+                                        <p style="margin: 0;"><c:out value="${review.comment}" /></p>
+                                    </li>
+                                </c:forEach>
+                            </ul>
+                        </c:when>
+                        <c:otherwise>
+                            <p style="color: var(--muted, #6b6b66); margin: 0;">No reviews yet for this product.</p>
+                        </c:otherwise>
+                    </c:choose>
+                </section>
             </div>
         </div>
     </c:when>
